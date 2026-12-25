@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Strategic Goals Planner</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --neutral: #475569;
+      --neutral-soft: #f1f5f9;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      z-index: 40;
+      transition: transform 0.2s ease;
+    }
+    .brand {
+      padding: 4px 10px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 8px;
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    /* Mobile header */
+    .mobile-header {
+      display: none;
+      position: fixed; top: 0; left: 0; right: 0; height: 56px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 16px; align-items: center; justify-content: space-between;
+      z-index: 35;
+    }
+    .mobile-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.4); z-index: 38;
+    }
+
+    /* Main content */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      padding: 28px 32px;
+      max-width: 1280px;
+      width: 100%;
+    }
+    .page-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 24px;
+    }
+    .page-header h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .page-header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.15s;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--surface-2); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-ghost { background: transparent; color: var(--text-muted); }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+
+    /* Cards & Grids */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 24px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 14px; font-weight: 700; color: var(--text);
+      margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .stat-value { font-size: 26px; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; }
+    .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 8px;
+      border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+    }
+    .badge-on_track { background: var(--success-soft); color: var(--success); }
+    .badge-falling_behind { background: var(--danger-soft); color: var(--danger); }
+    .badge-completed { background: var(--primary-soft); color: var(--primary); }
+    .badge-paused { background: var(--neutral-soft); color: var(--neutral); }
+    .badge-high { background: #fef2f2; color: #b91c1c; }
+    .badge-medium { background: #fffbeb; color: #b45309; }
+    .badge-low { background: #f1f5f9; color: #475569; }
+    .badge-tier { background: #eef2ff; color: #4338ca; }
+
+    /* Progress Bar */
+    .progress-wrap { width: 100%; height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.3s ease; }
+    .progress-bar.success { background: var(--success); }
+    .progress-bar.warning { background: var(--warning); }
+    .progress-bar.danger { background: var(--danger); }
+
+    /* Goal Cards */
+    .goals-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+    .goal-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+      cursor: pointer; transition: border-color 0.15s, transform 0.1s;
+    }
+    .goal-card:hover { border-color: #cbd5e1; }
+    .goal-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .goal-card h3 { font-size: 15px; font-weight: 700; line-height: 1.35; }
+    .goal-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+    .goal-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px;
+    }
+    .goal-stats span { display: block; color: var(--text-muted); font-size: 11px; }
+    .goal-stats strong { font-weight: 600; color: var(--text); }
+
+    /* Filters */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; align-items: center; }
+    .input, select, textarea {
+      font-family: inherit; font-size: 13px; color: var(--text);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 11px; outline: none;
+      transition: border-color 0.15s;
+    }
+    .input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    textarea { resize: vertical; min-height: 84px; width: 100%; }
+
+    /* Lists inside cards */
+    .list-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .list-item:first-child { padding-top: 0; }
+
+    /* Detail View */
+    .detail-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; }
+    .milestone-row {
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px;
+      border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px;
+      background: var(--surface);
+    }
+    .milestone-row.done { background: var(--surface-2); opacity: 0.8; }
+    .milestone-row.done .ms-title { text-decoration: line-through; color: var(--text-muted); }
+    .milestone-row input[type="checkbox"] { margin-top: 3px; width: 16px; height: 16px; cursor: pointer; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      z-index: 60; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 12px; width: 100%; max-width: 580px;
+      max-height: 90vh; overflow-y: auto; padding: 22px 24px; box-shadow: 0 20px 40px rgba(15,23,42,0.2);
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .modal-header h3 { font-size: 17px; font-weight: 700; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .form-group label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--text); color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      opacity: 0; pointer-events: none; transform: translateY(8px);
+      transition: all 0.2s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px; }
+    .muted { color: var(--text-muted); font-size: 12px; }
+    .save-indicator { font-size: 11px; color: var(--success); font-weight: 500; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .detail-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .mobile-header { display: flex; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-overlay.open { display: block; }
+      .main { margin-left: 0; padding: 74px 16px 28px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .goals-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Header -->
+  <div class="mobile-header">
+    <button class="btn btn-secondary btn-sm" id="menuToggle">☰ Menu</button>
+    <strong style="font-size:15px;">2027 Goals Planner</strong>
+    <button class="btn btn-primary btn-sm" onclick="openGoalModal()">+ Goal</button>
+  </div>
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <h1>2027 Goals Planner</h1>
+      <p>Local-first strategy workspace</p>
+    </div>
+    <nav class="nav" id="navMenu">
+      <button class="nav-btn active" data-view="dashboard">📊 Dashboard</button>
+      <button class="nav-btn" data-view="goals">🎯 Goals</button>
+      <button class="nav-btn" data-view="time">⏱️ Time Tracker</button>
+      <button class="nav-btn" data-view="review">📝 Weekly Review</button>
+      <button class="nav-btn" data-view="notes">📒 General Notes</button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn btn-secondary btn-sm" onclick="exportData()">⬇ Export JSON Backup</button>
+      <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+        ⬆ Import JSON
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)" />
+      </label>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main" id="appMain"></main>
+
+  <!-- Goal Modal -->
+  <div class="modal-backdrop" id="goalModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="goalModalTitle">New Goal</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('goalModal')">✕</button>
+      </div>
+      <form id="goalForm" onsubmit="saveGoalForm(event)">
+        <input type="hidden" id="gf_id" />
+        <div class="form-group">
+          <label>Goal Title *</label>
+          <input class="input" id="gf_title" required placeholder="e.g., Build Job-Ready Test Automation Skills" />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="gf_category">
+              <option>Career & Skills</option>
+              <option>Job Search</option>
+              <option>Health & Fitness</option>
+              <option>Personal Milestone</option>
+              <option>Finance</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tier</label>
+            <select id="gf_tier">
+              <option value="Primary">Primary Goal</option>
+              <option value="Secondary">Secondary Goal</option>
+              <option value="Optional">Optional Goal</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="gf_priority">
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="gf_status">
+              <option value="on_track">On Track</option>
+              <option value="falling_behind">Falling Behind</option>
+              <option value="paused">Paused</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" class="input" id="gf_start" />
+          </div>
+          <div class="form-group">
+            <label>Target Date</label>
+            <input type="date" class="input" id="gf_target" />
+          </div>
+          <div class="form-group">
+            <label>Estimated Total Hours</label>
+            <input type="number" step="0.5" min="0" class="input" id="gf_est_hours" />
+          </div>
+          <div class="form-group">
+            <label>Planned Weekly Hours</label>
+            <input type="number" step="0.5" min="0" class="input" id="gf_weekly_hours" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description & Expected Outcome</label>
+          <textarea id="gf_desc" placeholder="What does successful completion look like?"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Personal Motivation (Why It Matters)</label>
+          <textarea id="gf_why" placeholder="Why is this goal worth your time and energy?"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('goalModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Log Time Modal -->
+  <div class="modal-backdrop" id="timeModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3>Log Time Spent</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('timeModal')">✕</button>
+      </div>
+      <form id="timeForm" onsubmit="saveTimeLog(event)">
+        <div class="form-group">
+          <label>Goal *</label>
+          <select id="tf_goal" required></select>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" class="input" id="tf_date" required />
+          </div>
+          <div class="form-group">
+            <label>Hours Spent *</label>
+            <input type="number" step="0.25" min="0.25" max="24" class="input" id="tf_hours" required placeholder="1.5" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>What did you work on?</label>
+          <input class="input" id="tf_note" placeholder="e.g., Built Playwright login test & GitHub Actions workflow" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('timeModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Log Time</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'strategic_goals_2027_v1';
+
+    const DEFAULT_DATA = {
+      goals: [
+        {
+          id: 'g_automation',
+          title: 'Build Job-Ready Test Automation & API Testing Skills',
+          category: 'Career & Skills',
+          tier: 'Primary',
+          priority: 'High',
+          status: 'on_track',
+          archived: false,
+          startDate: '2027-01-01',
+          targetDate: '2027-07-31',
+          estimatedHours: 170,
+          weeklyHours: 6,
+          description: 'Go from zero automation experience to building a public, job-ready test automation portfolio using JavaScript/TypeScript, API testing, Playwright, and an AI-assisted QA workflow. Success criteria: 2 clean, documented GitHub repos (1 API suite, 1 Playwright E2E suite) running in GitHub Actions, plus 1 automated workflow from manual testing experience.',
+          why: 'Moving from pure manual QA to automation-capable QA is the highest-leverage way to break my current income ceiling without paying for expensive certificates.',
+          milestones: [
+            { id: 'm1', title: 'Install VS Code & Node.js, set up GitHub profile, lock in 6 weekly study hours', dueDate: '2027-01-10', done: false },
+            { id: 'm2', title: 'Finish JS/TS fundamentals for QA and basic Git/GitHub workflow', dueDate: '2027-02-28', done: false },
+            { id: 'm3', title: 'Build and publish automated API testing suite (Postman/Newman or Playwright API)', dueDate: '2027-04-15', done: false },
+            { id: 'm4', title: 'Build and publish Playwright E2E UI automation project using Page Object Model', dueDate: '2027-06-15', done: false },
+            { id: 'm5', title: 'Add GitHub Actions CI integration and document AI-assisted QA workflow', dueDate: '2027-07-31', done: false }
+          ],
+          scratchpad: 'Key focus: Write code early, avoid spending weeks comparing courses. Use AI tools to debug and explain concepts, not to skip understanding.',
+          notes: []
+        },
+        {
+          id: 'g_job_switch',
+          title: 'Switch to a Higher-Paying QA / Automation-Ready Role',
+          category: 'Job Search',
+          tier: 'Primary',
+          priority: 'High',
+          status: 'on_track',
+          archived: false,
+          startDate: '2027-05-01',
+          targetDate: '2027-11-30',
+          estimatedHours: 90,
+          weeklyHours: 1,
+          description: 'Transition into a higher-paying QA Engineer, Hybrid QA, or Junior Test Automation role. Ramp up from 1 hr/week (May–Jul prep) to 6 hrs/week (Aug–Nov active search). Success criteria: updated CV/LinkedIn with GitHub portfolio, 30–50 targeted applications, interview readiness, and accepted offer.',
+          why: 'Directly removes the financial bottleneck blocking my driving license, personal savings, and future certifications.',
+          milestones: [
+            { id: 'm6', title: 'Review 10 QA/Automation job postings to list target salary range & top 5 skills', dueDate: '2027-05-15', done: false },
+            { id: 'm7', title: 'Rewrite CV & LinkedIn around measurable QA impact, AI workflow, and GitHub projects', dueDate: '2027-07-15', done: false },
+            { id: 'm8', title: 'Complete 3–5 mock technical/QA interviews and prepare core automation answers', dueDate: '2027-08-15', done: false },
+            { id: 'm9', title: 'Submit 25+ targeted applications for higher-paying QA roles (local & remote)', dueDate: '2027-09-30', done: false },
+            { id: 'm10', title: 'Negotiate and accept a higher-paying job offer', dueDate: '2027-11-30', done: false }
+          ],
+          scratchpad: 'Watch out for perfectionism: apply once the portfolio is solid, do not wait to feel "100% ready".',
+          notes: []
+        },
+        {
+          id: 'g_gym',
+          title: 'Maintain & Progress Your 4x/Week Gym Routine',
+          category: 'Health & Fitness',
+          tier: 'Secondary',
+          priority: 'High',
+          status: 'on_track',
+          archived: false,
+          startDate: '2027-01-01',
+          targetDate: '2027-12-31',
+          estimatedHours: 220,
+          weeklyHours: 4.5,
+          description: 'Stay consistent with the 4-day-per-week gym schedule throughout 2027 without letting study or job-search stress derail training. Success criteria: complete 180+ gym sessions across the year (3.5–4/week avg) and track strength/fitness progression.',
+          why: 'Protects physical health, energy levels, and mental resilience—directly supporting my ability to study consistently after work.',
+          milestones: [
+            { id: 'm11', title: 'Q1: Complete 45+ gym sessions while maintaining 6 hr/week study split', dueDate: '2027-03-31', done: false },
+            { id: 'm12', title: 'Q2: Reach 90+ sessions and review mid-year strength/fitness progress', dueDate: '2027-06-30', done: false },
+            { id: 'm13', title: 'Q3: Reach 135+ sessions during active job applications', dueDate: '2027-09-30', done: false },
+            { id: 'm14', title: 'Q4: Hit 180+ total gym sessions for 2027', dueDate: '2027-12-31', done: false }
+          ],
+          scratchpad: 'Separate from the 6–7 weekly study hours. Keep gym subscription budgeted as a non-negotiable.',
+          notes: []
+        },
+        {
+          id: 'g_license',
+          title: 'Obtain Your Driving License',
+          category: 'Personal Milestone',
+          tier: 'Secondary',
+          priority: 'Medium',
+          status: 'paused',
+          archived: false,
+          startDate: '2027-03-01',
+          targetDate: '2027-12-31',
+          estimatedHours: 38,
+          weeklyHours: 0,
+          description: 'Save the required fee, complete lessons and exams, and earn a full driving license. Sequenced after income unlock (0 hrs/week until funded; 3–4 hrs/week once enrolled).',
+          why: 'A personal milestone postponed in 2026 due to finances; increases daily independence.',
+          milestones: [
+            { id: 'm15', title: 'Confirm exact total cost (lessons, fees, exams) and set savings target', dueDate: '2027-03-31', done: false },
+            { id: 'm16', title: 'Enroll in driving school and book theory exam once funded', dueDate: '2027-10-15', done: false },
+            { id: 'm17', title: 'Pass theory exam and complete practical driving lessons', dueDate: '2027-11-30', done: false },
+            { id: 'm18', title: 'Pass the practical road test and receive license', dueDate: '2027-12-31', done: false }
+          ],
+          scratchpad: 'Paused until higher-paying job or dedicated funding is in place so it does not create financial strain.',
+          notes: []
+        },
+        {
+          id: 'g_cert',
+          title: 'Earn a Recognized QA Certification (e.g., ISTQB Foundation)',
+          category: 'Career & Skills',
+          tier: 'Optional',
+          priority: 'Low',
+          status: 'paused',
+          archived: false,
+          startDate: '2027-10-01',
+          targetDate: '2027-12-31',
+          estimatedHours: 40,
+          weeklyHours: 0,
+          description: 'Optional goal: pursue a paid QA certification only after landing the higher-paying job and funding the driving license.',
+          why: 'Nice-to-have credential once budget allows, though a public GitHub automation portfolio carries more weight at $0 cost.',
+          milestones: [
+            { id: 'm19', title: 'Confirm budget availability after salary increase & driving license', dueDate: '2027-11-01', done: false },
+            { id: 'm20', title: 'Complete syllabus review & practice exams, then sit for exam', dueDate: '2027-12-31', done: false }
+          ],
+          scratchpad: 'Keep paused unless capacity and budget genuinely open up.',
+          notes: []
+        }
+      ],
+      timeLogs: [],
+      weeklyReviews: [],
+      generalNotes: [
+        {
+          id: 'gn_1',
+          title: '2027 Supporting Habits & Ground Rules',
+          updatedAt: new Date().toISOString(),
+          content: '1. Fixed Study Split: 6 hrs/week (e.g., 3 workdays x 1 hr + Fri/Sat x 3 hrs) so learning stays separate from unwinding.\n2. Weekly Review: 15 mins every Friday or Saturday to log actual vs. planned hours and lock in next week\'s exact topic.\n3. Non-negotiables: 4x/week gym routine and family support.'
+        }
+      ]
+    };
+
+    let state = loadState();
+    let currentView = 'dashboard';
+    let selectedGoalId = null;
+    let selectedGeneralNoteId = state.generalNotes[0]?.id || null;
+    let goalFilters = { search: '', status: 'all', showArchived: false };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.goals)) return parsed;
+        }
+      } catch (e) { console.error('Failed to load state:', e); }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function esc(str = '') {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function getGoalProgress(g) {
+      if (g.status === 'completed') return 100;
+      if (g.milestones && g.milestones.length > 0) {
+        const done = g.milestones.filter(m => m.done).length;
+        return Math.round((done / g.milestones.length) * 100);
+      }
+      if (g.estimatedHours > 0) {
+        const logged = getGoalTotalHours(g.id);
+        return Math.min(100, Math.round((logged / g.estimatedHours) * 100));
+      }
+      return 0;
+    }
+
+    function getGoalTotalHours(goalId) {
+      return state.timeLogs.filter(l => l.goalId === goalId).reduce((sum, l) => sum + Number(l.hours || 0), 0);
+    }
+
+    function getWeekBounds(date = new Date()) {
+      const d = new Date(date);
+      const day = d.getDay(); // 0 Sun .. 6 Sat
+      const diff = d.getDate() - day;
+      const start = new Date(d.setDate(diff));
+      start.setHours(0, 0, 0, 0);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      end.setHours(23, 59, 59, 999);
+      return { start, end };
+    }
+
+    function getGoalWeeklyHours(goalId) {
+      const { start, end } = getWeekBounds();
+      return state.timeLogs
+        .filter(l => {
+          if (l.goalId !== goalId) return false;
+          const ld = new Date(l.date + 'T12:00:00');
+          return ld >= start && ld <= end;
+        })
+        .reduce((sum, l) => sum + Number(l.hours || 0), 0);
+    }
+
+    function statusLabel(s) {
+      return { on_track: 'On Track', falling_behind: 'Falling Behind', completed: 'Completed', paused: 'Paused' }[s] || s;
+    }
+
+    function formatDate(d) {
+      if (!d) return '—';
+      const dt = new Date(d + 'T12:00:00');
+      if (isNaN(dt)) return d;
+      return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    /* Navigation */
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentView = btn.dataset.view;
+        selectedGoalId = null;
+        closeMobileMenu();
+        render();
+      });
+    });
+
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('mobileOverlay');
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('open');
+    });
+    overlay.addEventListener('click', closeMobileMenu);
+    function closeMobileMenu() {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('open');
+    }
+
+    function updateNavActive() {
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === currentView || (currentView === 'goal_detail' && b.dataset.view === 'goals'));
+      });
+    }
+
+    /* Render Router */
+    function render() {
+      updateNavActive();
+      const main = document.getElementById('appMain');
+      if (currentView === 'dashboard') main.innerHTML = renderDashboard();
+      else if (currentView === 'goals') main.innerHTML = renderGoals();
+      else if (currentView === 'goal_detail') main.innerHTML = renderGoalDetail();
+      else if (currentView === 'time') main.innerHTML = renderTimeTracker();
+      else if (currentView === 'review') main.innerHTML = renderWeeklyReview();
+      else if (currentView === 'notes') main.innerHTML = renderGeneralNotes();
+    }
+
+    /* A. Dashboard */
+    function renderDashboard() {
+      const activeGoals = state.goals.filter(g => !g.archived);
+      const completed = activeGoals.filter(g => g.status === 'completed').length;
+      const inProgress = activeGoals.filter(g => g.status === 'on_track' || g.status === 'falling_behind').length;
+      const avgProgress = activeGoals.length
+        ? Math.round(activeGoals.reduce((s, g) => s + getGoalProgress(g), 0) / activeGoals.length)
+        : 0;
+
+      const plannedWeekly = activeGoals.filter(g => g.status !== 'completed' && g.status !== 'paused')
+        .reduce((s, g) => s + Number(g.weeklyHours || 0), 0);
+      const actualWeekly = activeGoals.reduce((s, g) => s + getGoalWeeklyHours(g.id), 0);
+      const weekPct = plannedWeekly > 0 ? Math.min(100, Math.round((actualWeekly / plannedWeekly) * 100)) : 0;
+
+      const upcomingDeadlines = [...activeGoals]
+        .filter(g => g.status !== 'completed' && g.targetDate)
+        .sort((a, b) => a.targetDate.localeCompare(b.targetDate))
+        .slice(0, 5);
+
+      const upcomingMilestones = [];
+      activeGoals.filter(g => g.status !== 'completed').forEach(g => {
+        (g.milestones || []).filter(m => !m.done).forEach(m => {
+          upcomingMilestones.push({ ...m, goalId: g.id, goalTitle: g.title });
+        });
+      });
+      upcomingMilestones.sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+
+      return `
+        <div class="page-header">
+          <div>
+            <h2>Dashboard</h2>
+            <p>Overview of your 2027 strategic plan, weekly execution, and upcoming checkpoints.</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-secondary" onclick="openTimeModal()">+ Log Time</button>
+            <button class="btn btn-primary" onclick="openGoalModal()">+ New Goal</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card">
+            <div class="stat-label">Active Goals</div>
+            <div class="stat-value">${activeGoals.length}</div>
+            <div class="stat-sub">${inProgress} in progress · ${activeGoals.filter(g => g.status === 'paused').length} paused</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Completed Goals</div>
+            <div class="stat-value">${completed}</div>
+            <div class="stat-sub">of ${activeGoals.length} active goals</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Overall Progress</div>
+            <div class="stat-value">${avgProgress}%</div>
+            <div class="progress-wrap" style="margin-top:8px;"><div class="progress-bar" style="width:${avgProgress}%"></div></div>
+          </div>
+          <div class="card">
+            <div class="stat-label">This Week's Time</div>
+            <div class="stat-value">${actualWeekly.toFixed(1)}h <span style="font-size:14px;color:var(--text-muted);font-weight:500;">/ ${plannedWeekly.toFixed(1)}h</span></div>
+            <div class="progress-wrap" style="margin-top:8px;"><div class="progress-bar ${weekPct >= 100 ? 'success' : ''}" style="width:${weekPct}%"></div></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span>Upcoming Milestones</span>
+              <span class="muted">${upcomingMilestones.length} remaining</span>
+            </div>
+            ${upcomingMilestones.length === 0 ? '<div class="empty-state">All milestones completed!</div>' :
+              upcomingMilestones.slice(0, 6).map(m => `
+                <div class="list-item">
+                  <div style="min-width:0;">
+                    <div style="font-weight:600;cursor:pointer;" onclick="openGoalDetail('${m.goalId}')">${esc(m.title)}</div>
+                    <div class="muted">${esc(m.goalTitle)}</div>
+                  </div>
+                  <span class="badge badge-low">${formatDate(m.dueDate)}</span>
+                </div>
+              `).join('')
+            }
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Goal Deadlines & Status</span>
+              <button class="btn btn-ghost btn-sm" onclick="currentView='goals';render();">View all →</button>
+            </div>
+            ${upcomingDeadlines.length === 0 ? '<div class="empty-state">No upcoming deadlines.</div>' :
+              upcomingDeadlines.map(g => {
+                const pct = getGoalProgress(g);
+                return `
+                  <div class="list-item" style="cursor:pointer;" onclick="openGoalDetail('${g.id}')">
+                    <div style="flex:1;min-width:0;">
+                      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                        <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(g.title)}</strong>
+                        <span class="badge badge-${g.status}">${statusLabel(g.status)}</span>
+                      </div>
+                      <div class="progress-wrap"><div class="progress-bar ${g.status === 'falling_behind' ? 'danger' : ''}" style="width:${pct}%"></div></div>
+                    </div>
+                    <div style="text-align:right;white-space:nowrap;">
+                      <div style="font-weight:600;">${pct}%</div>
+                      <div class="muted">${formatDate(g.targetDate)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    /* B. Goals List */
+    function renderGoals() {
+      const filtered = state.goals.filter(g => {
+        if (!goalFilters.showArchived && g.archived) return false;
+        if (goalFilters.showArchived && !g.archived) return false;
+        if (goalFilters.status !== 'all' && g.status !== goalFilters.status) return false;
+        if (goalFilters.search && !g.title.toLowerCase().includes(goalFilters.search.toLowerCase())) return false;
+        return true;
+      });
+
+      return `
+        <div class="page-header">
+          <div>
+            <h2>${goalFilters.showArchived ? 'Archived Goals' : '2027 Goals'}</h2>
+            <p>Click any goal to manage milestones, log time, and record reflections.</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-secondary" onclick="goalFilters.showArchived=!goalFilters.showArchived;render();">
+              ${goalFilters.showArchived ? 'View Active Goals' : 'View Archived'}
+            </button>
+            <button class="btn btn-primary" onclick="openGoalModal()">+ New Goal</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <input class="input" style="min-width:220px;" placeholder="Search goals..." value="${esc(goalFilters.search)}"
+            oninput="goalFilters.search=this.value;render();" />
+          <select onchange="goalFilters.status=this.value;render();">
+            <option value="all" ${goalFilters.status === 'all' ? 'selected' : ''}>All Statuses</option>
+            <option value="on_track" ${goalFilters.status === 'on_track' ? 'selected' : ''}>On Track</option>
+            <option value="falling_behind" ${goalFilters.status === 'falling_behind' ? 'selected' : ''}>Falling Behind</option>
+            <option value="paused" ${goalFilters.status === 'paused' ? 'selected' : ''}>Paused</option>
+            <option value="completed" ${goalFilters.status === 'completed' ? 'selected' : ''}>Completed</option>
+          </select>
+        </div>
+
+        ${filtered.length === 0 ? '<div class="card empty-state">No goals match your current filter.</div>' : `
+          <div class="goals-list">
+            ${filtered.map(g => {
+              const pct = getGoalProgress(g);
+              const totalH = getGoalTotalHours(g.id);
+              const weekH = getGoalWeeklyHours(g.id);
+              const doneMs = (g.milestones || []).filter(m => m.done).length;
+              const totalMs = (g.milestones || []).length;
+              return `
+                <div class="goal-card" onclick="openGoalDetail('${g.id}')">
+                  <div class="goal-card-top">
+                    <h3>${esc(g.title)}</h3>
+                    <span class="badge badge-${g.status}">${statusLabel(g.status)}</span>
+                  </div>
+                  <div class="goal-meta">
+                    <span class="badge badge-tier">${esc(g.tier || 'Primary')}</span>
+                    <span class="badge badge-${(g.priority || 'Medium').toLowerCase()}">${esc(g.priority)} Priority</span>
+                    <span class="badge badge-low">${esc(g.category)}</span>
+                  </div>
+                  <div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;">
+                      <span class="muted">Milestones: ${doneMs}/${totalMs}</span>
+                      <strong>${pct}%</strong>
+                    </div>
+                    <div class="progress-wrap"><div class="progress-bar ${g.status === 'completed' ? 'success' : g.status === 'falling_behind' ? 'danger' : ''}" style="width:${pct}%"></div></div>
+                  </div>
+                  <div class="goal-stats">
+                    <div><span>Target</span><strong>${formatDate(g.targetDate)}</strong></div>
+                    <div><span>This Week</span><strong>${weekH.toFixed(1)} / ${g.weeklyHours || 0}h</strong></div>
+                    <div><span>Total Logged</span><strong>${totalH.toFixed(1)} / ${g.estimatedHours || 0}h</strong></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    /* Goal Detail View (Milestones + Per-Goal Notes + Time) */
+    function openGoalDetail(id) {
+      selectedGoalId = id;
+      currentView = 'goal_detail';
+      render();
+    }
+
+    function renderGoalDetail() {
+      const g = state.goals.find(x => x.id === selectedGoalId);
+      if (!g) { currentView = 'goals'; return renderGoals(); }
+      const pct = getGoalProgress(g);
+      const totalH = getGoalTotalHours(g.id);
+      const weekH = getGoalWeeklyHours(g.id);
+
+      return `
+        <div class="page-header">
+          <div>
+            <button class="btn btn-ghost btn-sm" style="margin-bottom:6px;padding-left:0;" onclick="currentView='goals';render();">← Back to Goals</button>
+            <h2>${esc(g.title)}</h2>
+            <div class="goal-meta" style="margin-top:6px;">
+              <span class="badge badge-${g.status}">${statusLabel(g.status)}</span>
+              <span class="badge badge-tier">${esc(g.tier || 'Primary')}</span>
+              <span class="badge badge-${(g.priority || 'Medium').toLowerCase()}">${esc(g.priority)} Priority</span>
+              <span class="badge badge-low">${esc(g.category)}</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="openTimeModal('${g.id}')">+ Log Time</button>
+            <button class="btn btn-secondary btn-sm" onclick="openGoalModal('${g.id}')">Edit</button>
+            <button class="btn btn-secondary btn-sm" onclick="toggleArchiveGoal('${g.id}')">${g.archived ? 'Unarchive' : 'Archive'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteGoal('${g.id}')">Delete</button>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <!-- Overview & Progress -->
+            <div class="card">
+              <div class="card-title">
+                <span>Overview & Progress</span>
+                <select style="padding:4px 8px;font-size:12px;" onchange="updateGoalStatus('${g.id}', this.value)">
+                  <option value="on_track" ${g.status === 'on_track' ? 'selected' : ''}>On Track</option>
+                  <option value="falling_behind" ${g.status === 'falling_behind' ? 'selected' : ''}>Falling Behind</option>
+                  <option value="paused" ${g.status === 'paused' ? 'selected' : ''}>Paused</option>
+                  <option value="completed" ${g.status === 'completed' ? 'selected' : ''}>Completed</option>
+                </select>
+              </div>
+              <div style="margin-bottom:14px;">
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                  <span class="muted">Progress (based on completed milestones)</span>
+                  <strong>${pct}%</strong>
+                </div>
+                <div class="progress-wrap"><div class="progress-bar ${g.status === 'completed' ? 'success' : g.status === 'falling_behind' ? 'danger' : ''}" style="width:${pct}%"></div></div>
+              </div>
+              <p style="font-size:13px;margin-bottom:10px;"><strong>Outcome:</strong> ${esc(g.description || '—')}</p>
+              <p style="font-size:13px;color:var(--text-muted);"><strong>Why it matters:</strong> ${esc(g.why || '—')}</p>
+              <div class="goal-stats" style="margin-top:14px;">
+                <div><span>Timeline</span><strong>${formatDate(g.startDate)} → ${formatDate(g.targetDate)}</strong></div>
+                <div><span>Weekly Effort</span><strong>${weekH.toFixed(1)}h / ${g.weeklyHours || 0}h planned</strong></div>
+                <div><span>Total Effort</span><strong>${totalH.toFixed(1)}h / ${g.estimatedHours || 0}h est.</strong></div>
+              </div>
+            </div>
+
+            <!-- Milestones -->
+            <div class="card">
+              <div class="card-title"><span>Milestones & Tasks</span><span class="muted">${(g.milestones||[]).filter(m=>m.done).length}/${(g.milestones||[]).length} done</span></div>
+              <div>
+                ${(g.milestones || []).length === 0 ? '<div class="empty-state">No milestones yet. Add one below.</div>' :
+                  g.milestones.map(m => `
+                    <div class="milestone-row ${m.done ? 'done' : ''}">
+                      <input type="checkbox" ${m.done ? 'checked' : ''} onchange="toggleMilestone('${g.id}','${m.id}')" />
+                      <div style="flex:1;">
+                        <div class="ms-title" style="font-size:13px;font-weight:500;">${esc(m.title)}</div>
+                        ${m.dueDate ? `<div class="muted">Target: ${formatDate(m.dueDate)}</div>` : ''}
+                      </div>
+                      <button class="btn btn-ghost btn-sm" onclick="deleteMilestone('${g.id}','${m.id}')">✕</button>
+                    </div>
+                  `).join('')
+                }
+              </div>
+              <form onsubmit="addMilestone(event,'${g.id}')" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+                <input class="input" id="newMsTitle" placeholder="Add a milestone or task..." required style="flex:1;min-width:180px;" />
+                <input type="date" class="input" id="newMsDate" />
+                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right Column: Notes & Reflections -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="card">
+              <div class="card-title">
+                <span>Scratchpad (Auto-saves)</span>
+                <span class="save-indicator" id="scratchSaveStatus">Saved</span>
+              </div>
+              <textarea style="min-height:110px;" placeholder="Key reminders, links, or ongoing thoughts..."
+                oninput="autoSaveScratchpad('${g.id}', this.value)">${esc(g.scratchpad || '')}</textarea>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>Progress Updates & Reflections</span></div>
+              <form onsubmit="addGoalNote(event,'${g.id}')" style="margin-bottom:14px;">
+                <div style="display:flex;gap:8px;margin-bottom:8px;">
+                  <select id="gnType" style="font-size:12px;padding:6px 8px;">
+                    <option>Progress Update</option>
+                    <option>Challenge / Blocker</option>
+                    <option>Lesson Learned</option>
+                    <option>Idea / Reminder</option>
+                  </select>
+                </div>
+                <textarea id="gnText" required placeholder="Document what worked, blockers, or lessons learned..." style="min-height:70px;margin-bottom:8px;"></textarea>
+                <button type="submit" class="btn btn-primary btn-sm">Save Note</button>
+              </form>
+
+              <div>
+                ${(g.notes || []).length === 0 ? '<div class="muted" style="text-align:center;padding:12px;">No reflection entries yet.</div>' :
+                  g.notes.map(n => `
+                    <div class="list-item" style="align-items:flex-start;">
+                      <div style="flex:1;">
+                        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+                          <span class="badge badge-low">${esc(n.type)}</span>
+                          <span class="muted">${new Date(n.createdAt).toLocaleDateString()}</span>
+                        </div>
+                        <div style="font-size:13px;white-space:pre-wrap;">${esc(n.text)}</div>
+                      </div>
+                      <button class="btn btn-ghost btn-sm" onclick="deleteGoalNote('${g.id}','${n.id}')">✕</button>
+                    </div>
+                  `).join('')
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* D. Time Tracker */
+    function renderTimeTracker() {
+      const activeGoals = state.goals.filter(g => !g.archived);
+      const totalPlanned = activeGoals.filter(g => g.status !== 'completed' && g.status !== 'paused')
+        .reduce((s, g) => s + Number(g.weeklyHours || 0), 0);
+      const totalActualWeek = activeGoals.reduce((s, g) => s + getGoalWeeklyHours(g.id), 0);
+      const totalAllTime = state.timeLogs.reduce((s, l) => s + Number(l.hours || 0), 0);
+
+      const recentLogs = [...state.timeLogs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 25);
+
+      return `
+        <div class="page-header">
+          <div>
+            <h2>Time Tracker</h2>
+            <p>Compare planned weekly commitments against actual hours logged.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openTimeModal()">+ Log Time</button>
+        </div>
+
+        <div class="grid-4">
+          <div class="card">
+            <div class="stat-label">Planned This Week</div>
+            <div class="stat-value">${totalPlanned.toFixed(1)}h</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Actual This Week</div>
+            <div class="stat-value">${totalActualWeek.toFixed(1)}h</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Weekly Variance</div>
+            <div class="stat-value" style="color:${totalActualWeek - totalPlanned >= 0 ? 'var(--success)' : 'var(--warning)'};">
+              ${totalActualWeek - totalPlanned >= 0 ? '+' : ''}${(totalActualWeek - totalPlanned).toFixed(1)}h
+            </div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Total Logged (2027)</div>
+            <div class="stat-value">${totalAllTime.toFixed(1)}h</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>Planned vs. Actual by Goal</span></div>
+            ${activeGoals.map(g => {
+              const wk = getGoalWeeklyHours(g.id);
+              const tot = getGoalTotalHours(g.id);
+              const pct = g.weeklyHours > 0 ? Math.min(100, Math.round((wk / g.weeklyHours) * 100)) : (wk > 0 ? 100 : 0);
+              return `
+                <div class="list-item" style="flex-direction:column;align-items:stretch;gap:6px;">
+                  <div style="display:flex;justify-content:space-between;font-size:13px;">
+                    <strong style="cursor:pointer;" onclick="openGoalDetail('${g.id}')">${esc(g.title)}</strong>
+                    <span><strong>${wk.toFixed(1)}h</strong> / ${g.weeklyHours || 0}h wk</span>
+                  </div>
+                  <div class="progress-wrap"><div class="progress-bar ${pct >= 100 ? 'success' : ''}" style="width:${pct}%"></div></div>
+                  <div class="muted">Total logged: ${tot.toFixed(1)}h / ${g.estimatedHours || 0}h estimated</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Recent Time Logs</span><span class="muted">${state.timeLogs.length} entries</span></div>
+            ${recentLogs.length === 0 ? '<div class="empty-state">No time logged yet. Click "+ Log Time" to record a session.</div>' :
+              recentLogs.map(l => {
+                const g = state.goals.find(x => x.id === l.goalId);
+                return `
+                  <div class="list-item">
+                    <div>
+                      <div style="font-weight:600;">${esc(g ? g.title : 'Deleted Goal')} · ${Number(l.hours).toFixed(2)}h</div>
+                      <div class="muted">${formatDate(l.date)}${l.note ? ' — ' + esc(l.note) : ''}</div>
+                    </div>
+                    <button class="btn btn-ghost btn-sm" onclick="deleteTimeLog('${l.id}')">✕</button>
+                  </div>
+                `;
+              }).join('')
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    /* F. Weekly Review */
+    function renderWeeklyReview() {
+      const today = new Date().toISOString().slice(0, 10);
+      return `
+        <div class="page-header">
+          <div>
+            <h2>Weekly Review</h2>
+            <p>15-minute Friday/Saturday check-in to evaluate progress, spot blockers, and lock in next week.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>New Weekly Review</span></div>
+            <form id="reviewForm" onsubmit="saveWeeklyReview(event)">
+              <div class="form-group">
+                <label>Week Ending Date</label>
+                <input type="date" class="input" id="wr_date" value="${today}" required />
+              </div>
+              <div class="form-group">
+                <label>Completed Work & Wins</label>
+                <textarea id="wr_wins" required placeholder="What milestones, study sessions, or gym sessions did you complete?"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Challenges & What Didn't Work</label>
+                <textarea id="wr_challenges" placeholder="What pulled you off track or took longer than expected?"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Priorities & Time Adjustments for Next Week</label>
+                <textarea id="wr_next" required placeholder="Exact study topic for next week and any schedule adjustments..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Weekly Review</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Past Reviews</span><span class="muted">${state.weeklyReviews.length} saved</span></div>
+            ${state.weeklyReviews.length === 0 ? '<div class="empty-state">No weekly reviews saved yet.</div>' :
+              state.weeklyReviews.map(r => `
+                <div class="list-item" style="flex-direction:column;align-items:stretch;gap:6px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>Week of ${formatDate(r.weekDate)}</strong>
+                    <button class="btn btn-ghost btn-sm" onclick="deleteReview('${r.id}')">✕</button>
+                  </div>
+                  <div style="font-size:13px;"><strong>Wins:</strong> ${esc(r.wins)}</div>
+                  ${r.challenges ? `<div style="font-size:13px;color:var(--text-muted);"><strong>Challenges:</strong> ${esc(r.challenges)}</div>` : ''}
+                  <div style="font-size:13px;"><strong>Next Week:</strong> ${esc(r.nextPriorities)}</div>
+                </div>
+              `).join('')
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    /* G. General Notes */
+    function renderGeneralNotes() {
+      const currentNote = state.generalNotes.find(n => n.id === selectedGeneralNoteId) || state.generalNotes[0];
+      if (currentNote) selectedGeneralNoteId = currentNote.id;
+
+      return `
+        <div class="page-header">
+          <div>
+            <h2>General Notes</h2>
+            <p>Unstructured thoughts, ideas, and reference notes not tied to a single goal.</p>
+          </div>
+          <button class="btn btn-primary" onclick="createGeneralNote()">+ New Note</button>
+        </div>
+
+        <div class="detail-grid" style="grid-template-columns: 280px 1fr;">
+          <div class="card" style="padding:12px;">
+            ${state.generalNotes.length === 0 ? '<div class="empty-state">No notes yet.</div>' :
+              state.generalNotes.map(n => `
+                <div style="padding:10px;border-radius:8px;cursor:pointer;margin-bottom:4px;background:${n.id === selectedGeneralNoteId ? 'var(--primary-soft)' : 'transparent'};"
+                  onclick="selectedGeneralNoteId='${n.id}';render();">
+                  <div style="font-weight:600;font-size:13px;color:${n.id === selectedGeneralNoteId ? 'var(--primary)' : 'var(--text)'};">${esc(n.title || 'Untitled Note')}</div>
+                  <div class="muted">${new Date(n.updatedAt).toLocaleDateString()}</div>
+                </div>
+              `).join('')
+            }
+          </div>
+
+          <div class="card">
+            ${!currentNote ? '<div class="empty-state">Select or create a note to start writing.</div>' : `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+                <input class="input" style="font-size:16px;font-weight:700;flex:1;" value="${esc(currentNote.title)}"
+                  oninput="updateGeneralNote('${currentNote.id}','title',this.value)" placeholder="Note title..." />
+                <span class="save-indicator" id="genNoteStatus">Saved</span>
+                <button class="btn btn-danger btn-sm" onclick="deleteGeneralNote('${currentNote.id}')">Delete</button>
+              </div>
+              <textarea style="min-height:320px;line-height:1.6;" placeholder="Write your thoughts here..."
+                oninput="updateGeneralNote('${currentNote.id}','content',this.value)">${esc(currentNote.content)}</textarea>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    /* Modals & Actions */
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openGoalModal(goalId = null) {
+      const form = document.getElementById('goalForm');
+      form.reset();
+      if (goalId) {
+        const g = state.goals.find(x => x.id === goalId);
+        if (!g) return;
+        document.getElementById('goalModalTitle').textContent = 'Edit Goal';
+        document.getElementById('gf_id').value = g.id;
+        document.getElementById('gf_title').value = g.title;
+        document.getElementById('gf_category').value = g.category;
+        document.getElementById('gf_tier').value = g.tier || 'Primary';
+        document.getElementById('gf_priority').value = g.priority;
+        document.getElementById('gf_status').value = g.status;
+        document.getElementById('gf_start').value = g.startDate || '';
+        document.getElementById('gf_target').value = g.targetDate || '';
+        document.getElementById('gf_est_hours').value = g.estimatedHours || 0;
+        document.getElementById('gf_weekly_hours').value = g.weeklyHours || 0;
+        document.getElementById('gf_desc').value = g.description || '';
+        document.getElementById('gf_why').value = g.why || '';
+      } else {
+        document.getElementById('goalModalTitle').textContent = 'New Goal';
+        document.getElementById('gf_id').value = '';
+        document.getElementById('gf_start').value = '2027-01-01';
+        document.getElementById('gf_target').value = '2027-12-31';
+      }
+      openModal('goalModal');
+    }
+
+    function saveGoalForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('gf_id').value;
+      const payload = {
+        title: document.getElementById('gf_title').value.trim(),
+        category: document.getElementById('gf_category').value,
+        tier: document.getElementById('gf_tier').value,
+        priority: document.getElementById('gf_priority').value,
+        status: document.getElementById('gf_status').value,
+        startDate: document.getElementById('gf_start').value,
+        targetDate: document.getElementById('gf_target').value,
+        estimatedHours: Number(document.getElementById('gf_est_hours').value) || 0,
+        weeklyHours: Number(document.getElementById('gf_weekly_hours').value) || 0,
+        description: document.getElementById('gf_desc').value.trim(),
+        why: document.getElementById('gf_why').value.trim()
+      };
+      if (id) {
+        const g = state.goals.find(x => x.id === id);
+        Object.assign(g, payload);
+        showToast('Goal updated');
+      } else {
+        state.goals.unshift({ id: uid('g'), archived: false, milestones: [], scratchpad: '', notes: [], ...payload });
+        showToast('Goal created');
+      }
+      saveState();
+      closeModal('goalModal');
+      render();
+    }
+
+    function updateGoalStatus(id, status) {
+      const g = state.goals.find(x => x.id === id);
+      if (g) { g.status = status; saveState(); render(); showToast('Status updated'); }
+    }
+
+    function toggleArchiveGoal(id) {
+      const g = state.goals.find(x => x.id === id);
+      if (g) {
+        g.archived = !g.archived;
+        saveState();
+        showToast(g.archived ? 'Goal archived' : 'Goal restored');
+        currentView = 'goals';
+        render();
+      }
+    }
+
+    function deleteGoal(id) {
+      if (!confirm('Delete this goal and its milestones/notes permanently?')) return;
+      state.goals = state.goals.filter(x => x.id !== id);
+      state.timeLogs = state.timeLogs.filter(l => l.goalId !== id);
+      saveState();
+      currentView = 'goals';
+      render();
+      showToast('Goal deleted');
+    }
+
+    function addMilestone(e, goalId) {
+      e.preventDefault();
+      const g = state.goals.find(x => x.id === goalId);
+      const title = document.getElementById('newMsTitle').value.trim();
+      const dueDate = document.getElementById('newMsDate').value;
+      if (!g || !title) return;
+      g.milestones.push({ id: uid('m'), title, dueDate, done: false });
+      saveState();
+      render();
+    }
+
+    function toggleMilestone(goalId, msId) {
+      const g = state.goals.find(x => x.id === goalId);
+      const m = g?.milestones.find(x => x.id === msId);
+      if (m) { m.done = !m.done; saveState(); render(); }
+    }
+
+    function deleteMilestone(goalId, msId) {
+      const g = state.goals.find(x => x.id === goalId);
+      if (g) { g.milestones = g.milestones.filter(x => x.id !== msId); saveState(); render(); }
+    }
+
+    let scratchTimer;
+    function autoSaveScratchpad(goalId, val) {
+      const g = state.goals.find(x => x.id === goalId);
+      if (!g) return;
+      g.scratchpad = val;
+      const el = document.getElementById('scratchSaveStatus');
+      if (el) el.textContent = 'Saving...';
+      clearTimeout(scratchTimer);
+      scratchTimer = setTimeout(() => {
+        saveState();
+        if (el) el.textContent = 'Saved';
+      }, 300);
+    }
+
+    function addGoalNote(e, goalId) {
+      e.preventDefault();
+      const g = state.goals.find(x => x.id === goalId);
+      const type = document.getElementById('gnType').value;
+      const text = document.getElementById('gnText').value.trim();
+      if (!g || !text) return;
+      g.notes.unshift({ id: uid('n'), type, text, createdAt: new Date().toISOString() });
+      saveState();
+      render();
+      showToast('Reflection saved');
+    }
+
+    function deleteGoalNote(goalId, noteId) {
+      const g = state.goals.find(x => x.id === goalId);
+      if (g) { g.notes = g.notes.filter(x => x.id !== noteId); saveState(); render(); }
+    }
+
+    function openTimeModal(preselectGoalId = null) {
+      const sel = document.getElementById('tf_goal');
+      const active = state.goals.filter(g => !g.archived);
+      sel.innerHTML = active.map(g => `<option value="${g.id}" ${g.id === preselectGoalId ? 'selected' : ''}>${esc(g.title)}</option>`).join('');
+      document.getElementById('tf_date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('tf_hours').value = '';
+      document.getElementById('tf_note').value = '';
+      openModal('timeModal');
+    }
+
+    function saveTimeLog(e) {
+      e.preventDefault();
+      state.timeLogs.unshift({
+        id: uid('tl'),
+        goalId: document.getElementById('tf_goal').value,
+        date: document.getElementById('tf_date').value,
+        hours: Number(document.getElementById('tf_hours').value),
+        note: document.getElementById('tf_note').value.trim()
+      });
+      saveState();
+      closeModal('timeModal');
+      render();
+      showToast('Time logged');
+    }
+
+    function deleteTimeLog(id) {
+      state.timeLogs = state.timeLogs.filter(x => x.id !== id);
+      saveState();
+      render();
+    }
+
+    function saveWeeklyReview(e) {
+      e.preventDefault();
+      state.weeklyReviews.unshift({
+        id: uid('wr'),
+        weekDate: document.getElementById('wr_date').value,
+        wins: document.getElementById('wr_wins').value.trim(),
+        challenges: document.getElementById('wr_challenges').value.trim(),
+        nextPriorities: document.getElementById('wr_next').value.trim()
+      });
+      saveState();
+      render();
+      showToast('Weekly review saved');
+    }
+
+    function deleteReview(id) {
+      state.weeklyReviews = state.weeklyReviews.filter(x => x.id !== id);
+      saveState();
+      render();
+    }
+
+    function createGeneralNote() {
+      const n = { id: uid('gn'), title: 'Untitled Note', content: '', updatedAt: new Date().toISOString() };
+      state.generalNotes.unshift(n);
+      selectedGeneralNoteId = n.id;
+      saveState();
+      render();
+    }
+
+    let gnTimer;
+    function updateGeneralNote(id, field, val) {
+      const n = state.generalNotes.find(x => x.id === id);
+      if (!n) return;
+      n[field] = val;
+      n.updatedAt = new Date().toISOString();
+      const el = document.getElementById('genNoteStatus');
+      if (el) el.textContent = 'Saving...';
+      clearTimeout(gnTimer);
+      gnTimer = setTimeout(() => {
+        saveState();
+        if (el) el.textContent = 'Saved';
+      }, 300);
+    }
+
+    function deleteGeneralNote(id) {
+      if (!confirm('Delete this note?')) return;
+      state.generalNotes = state.generalNotes.filter(x => x.id !== id);
+      selectedGeneralNoteId = state.generalNotes[0]?.id || null;
+      saveState();
+      render();
+    }
+
+    /* Export & Import JSON */
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `2027-goals-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported');
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || !Array.isArray(parsed.goals)) throw new Error('Invalid format');
+          state = parsed;
+          saveState();
+          currentView = 'dashboard';
+          render();
+          showToast('Backup restored successfully');
+        } catch (err) {
+          alert('Could not import file. Make sure it is a valid 2027 Goals JSON backup.');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    render();
+  </script>
+</body>
+</html>
