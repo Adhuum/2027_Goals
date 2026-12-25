@@ -1,8 +1,10 @@
-const CACHE_NAME = 'goals-2027-pwa-v1';
+const CACHE_NAME = 'goals-2027-pwa-v4';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './logo.svg',
+  './favicon.svg',
   './icon-192.png',
   './icon-512.png'
 ];

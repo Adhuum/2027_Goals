@@ -1,13 +1,13 @@
 {
-  "name": "2027 Strategic Goals Planner",
+  "name": "2027 Goals \u2014 Strategic Planner",
   "short_name": "2027 Goals",
-  "description": "Offline-first personal strategy and 2027 goals tracker",
+  "description": "Offline-first personal strategy and 2027 goals workspace",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f8fafc",
-  "theme_color": "#2563eb",
+  "background_color": "#F7F7F5",
+  "theme_color": "#145349",
   "icons": [
     {
       "src": "./icon-192.png",
